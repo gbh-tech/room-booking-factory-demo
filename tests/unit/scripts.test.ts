@@ -28,5 +28,12 @@ describe('project scripts', () => {
     expect(pkg.scripts['test:e2e']).toBe('playwright test');
     expect(existsSync('playwright.config.ts')).toBe(true);
     execFileSync('npx', ['tsc', '--noEmit'], { encoding: 'utf8' });
+    const outDir = mkdtempSync(join(tmpdir(), 'build-'));
+    try {
+      execFileSync('npx', ['vite', 'build', '--outDir', outDir, '--emptyOutDir'], { encoding: 'utf8' });
+      expect(existsSync(join(outDir, 'index.html'))).toBe(true);
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
   }, 120_000);
 });
