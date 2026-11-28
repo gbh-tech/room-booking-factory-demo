@@ -5,8 +5,9 @@
 Jobs run the scripts in `factory/`. Change them in the same change as anything a job needs:
 a new dependency manager or tool version (`mise.toml`), a new service or port (`factory/compose.yml`),
 a new variable, a changed command, a new test suite. Prove the change with `factory-env validate`
-and `factory-env run test`. Tools are pinned in `mise.toml`. Services run on 127.0.0.1 at the ports
-in `factory/compose.yml`; there is no Docker inside a job.
+and `factory-env run test`. Tools get pinned in `mise.toml`, and services get listed in
+`factory/compose.yml`; neither file exists yet, so create them when the first tool or service is added.
+Services run on 127.0.0.1 at the ports in `factory/compose.yml`; there is no Docker inside a job.
 
 The repository has no application code yet. `tests/*.test.sh` are plain bash tests run by `factory/test.sh`;
 replace them with the stack's own runner once a stack is chosen.
