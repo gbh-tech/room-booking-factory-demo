@@ -1,0 +1,2 @@
+version: 1
+notes: "No application code yet; the test suite is a shell smoke test in tests/."
