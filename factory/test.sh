@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Runs the given test scripts, or every tests/*.test.sh when none are given.
+# Runs Vitest on the given test files, or the whole unit and API suite when none are given.
 if [ "$#" -gt 0 ]; then
-  files=("$@")
+  npx vitest run "$@"
 else
-  files=(tests/*.test.sh)
+  npm test
 fi
-for f in "${files[@]}"; do
-  echo "== $f"
-  bash "$f"
-done
