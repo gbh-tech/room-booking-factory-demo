@@ -24,6 +24,13 @@ for (const width of [1440, 390]) {
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth).toBeLessThanOrEqual(width);
     });
+
+    test(`prefilled state does not overflow at ${width}`, async ({ page }) => {
+      await page.goto('/#/book?room=1&date=2026-12-01&start=13:00');
+      await expect(page.getByLabel('End')).toHaveValue('14:00');
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(width);
+    });
   });
 }
 
@@ -111,7 +118,7 @@ test.describe('width 1440', () => {
     await page.goto('/#/book?room=1&date=2026-12-01&start=13:00');
     const panel = page.locator('.room-panel');
     await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Atlas');
-    await expect(panel).toContainText('Floor 2 · 8 people');
+    await expect(panel).toContainText('Floor 2 · 8 people · TV screen, Whiteboard');
     await expect(panel.getByRole('heading', { level: 3 })).toHaveText('Today in Atlas');
     const rows = panel.locator('.panel-row:not(.panel-free)');
     await expect(rows).toHaveCount(3);
