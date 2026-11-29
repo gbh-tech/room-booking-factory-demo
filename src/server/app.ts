@@ -5,6 +5,7 @@ import type { Db } from './db.ts';
 import { createBookingsRouter } from './routes/bookings.ts';
 import { createHealthRouter } from './routes/health.ts';
 import { createRoomsRouter } from './routes/rooms.ts';
+import { createRoomStatusRouter } from './routes/roomStatus.ts';
 
 const WEB_DIR = resolve(import.meta.dirname, '../../dist/web');
 
@@ -14,6 +15,7 @@ export function createApp(db: Db) {
 
   // Routers: one app.use line per router. Screen tickets add their own single line here.
   app.use('/api/health', createHealthRouter());
+  app.use('/api/rooms/status', createRoomStatusRouter(db));
   app.use('/api/rooms', createRoomsRouter(db));
   app.use('/api/bookings', createBookingsRouter(db));
 
