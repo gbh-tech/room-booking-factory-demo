@@ -4,6 +4,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import type { Db } from './db.ts';
 import { createBookingsRouter } from './routes/bookings.ts';
 import { createHealthRouter } from './routes/health.ts';
+import { createMyBookingsRouter } from './routes/myBookings.ts';
 import { createRoomsRouter } from './routes/rooms.ts';
 
 const WEB_DIR = resolve(import.meta.dirname, '../../dist/web');
@@ -16,6 +17,7 @@ export function createApp(db: Db) {
   app.use('/api/health', createHealthRouter());
   app.use('/api/rooms', createRoomsRouter(db));
   app.use('/api/bookings', createBookingsRouter(db));
+  app.use('/api', createMyBookingsRouter(db));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
