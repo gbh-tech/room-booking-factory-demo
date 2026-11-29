@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import type { Db } from './db.ts';
 import { createBookingsRouter } from './routes/bookings.ts';
+import { createCreateBookingRouter } from './routes/createBooking.ts';
 import { createHealthRouter } from './routes/health.ts';
 import { createRoomsRouter } from './routes/rooms.ts';
 import { createRoomStatusRouter } from './routes/roomStatus.ts';
@@ -18,6 +19,7 @@ export function createApp(db: Db) {
   app.use('/api/rooms/status', createRoomStatusRouter(db));
   app.use('/api/rooms', createRoomsRouter(db));
   app.use('/api/bookings', createBookingsRouter(db));
+  app.use('/api/bookings', createCreateBookingRouter(db));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
