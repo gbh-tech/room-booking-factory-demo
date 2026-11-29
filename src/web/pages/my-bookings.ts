@@ -170,6 +170,8 @@ export async function render(container: HTMLElement, params: URLSearchParams): P
       renderCount();
       if (tab === 'upcoming') renderPanel();
       (list.querySelector<HTMLElement>('.mb-cancel') ?? h1).focus();
+      pending = null;
+      opener = null;
       return;
     }
     dialog.close();

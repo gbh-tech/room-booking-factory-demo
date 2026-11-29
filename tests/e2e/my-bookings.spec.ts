@@ -106,10 +106,22 @@ test('AC-CAUB-08 failed cancel shows an error and reloads', async ({ page }) => 
     route.request().method() === 'DELETE'
       ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'This booking has already ended' }) })
       : route.continue());
+  // The first list load passes through; the reload after the failure returns one row fewer.
+  let upcomingLoads = 0;
+  await page.route('**/api/me/bookings?scope=upcoming', async (route) => {
+    upcomingLoads += 1;
+    if (upcomingLoads === 1) return route.continue();
+    const res = await route.fetch();
+    const rows = (await res.json()) as unknown[];
+    return route.fulfill({ response: res, json: rows.slice(1) });
+  });
   await page.goto('/#/my-bookings');
+  await expect(page.locator('.mb-row').first()).toBeVisible();
+  const before = await page.locator('.mb-row').count();
   await page.locator('.mb-cancel').first().click();
   await page.getByRole('button', { name: 'Yes, cancel' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('alert')).toHaveText('This booking has already ended');
-  await expect(page.locator('.mb-row')).toHaveCount(5);
+  await expect(page.locator('.mb-row')).toHaveCount(before - 1);
+  await expect(page.getByText(`${before - 1} upcoming`)).toBeVisible();
 });
