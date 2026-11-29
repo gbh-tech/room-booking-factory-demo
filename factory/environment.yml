@@ -4,3 +4,9 @@ preview:
   url: http://127.0.0.1:5173
   ready_path: /api/health
   ready_timeout: 120
+ui:
+  paths:
+    - src/web
+evidence:
+  widths: [1440, 390]
+  themes: [light]
