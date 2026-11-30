@@ -61,6 +61,86 @@ test('AC-NWTSH-03 every route is reachable from the header', async ({ page }) =>
   }
 });
 
+test.describe('phone tab bar', () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test('AC-PTBN-01 phone header is one row at most 56px', async ({ page }) => {
+    await page.goto('/#/rooms');
+    const header = page.locator('header.app-header');
+    await expect(header.getByRole('link', { name: 'Book a room' })).toBeVisible();
+    const box = (await header.boundingBox())!;
+    expect(box.height).toBeLessThanOrEqual(56);
+    const brand = (await header.locator('.brand').boundingBox())!;
+    const book = (await header.getByRole('link', { name: 'Book a room' }).boundingBox())!;
+    expect(brand.x).toBeLessThan(book.x);
+    expect(Math.abs(brand.y - book.y)).toBeLessThan(box.height);
+    const rest = (await header.locator('.book-rest').boundingBox())!;
+    expect(rest.width).toBeLessThanOrEqual(1);
+  });
+
+  test('AC-PTBN-02 phone tab bar shows three tabs with icon and label', async ({ page }) => {
+    await page.goto('/#/rooms');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const nb = (await nav.boundingBox())!;
+    expect(Math.round(nb.y + nb.height)).toBe(800);
+    for (const name of ['Rooms', 'Schedule', 'My bookings']) {
+      const link = nav.getByRole('link', { name });
+      await expect(link).toBeVisible();
+      await expect(link.locator('svg')).toBeVisible();
+      const b = (await link.boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('AC-PTBN-03 tab bar switches screens and marks the current tab', async ({ page }) => {
+    await page.goto('/#/rooms');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    for (const name of ['Schedule', 'My bookings']) {
+      await nav.getByRole('link', { name }).click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('.app-header [aria-current="page"]')).toHaveCount(1);
+    }
+  });
+
+  test('AC-PTBN-04 last room card clears the tab bar', async ({ page }) => {
+    await page.goto('/#/rooms');
+    await expect(page.getByRole('heading', { level: 1, name: 'Rooms' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+    const last = (await page.locator('main#page ul > li, main#page article').last().boundingBox())!;
+    expect(Math.round(last.y + last.height)).toBeLessThanOrEqual(Math.round(nav.y));
+  });
+
+  test('AC-PTBN-05 book screen keeps the tab bar with no current tab', async ({ page }) => {
+    await page.goto('/#/book');
+    await expect(page.getByRole('heading', { level: 1, name: 'Book a room' })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav).toBeVisible();
+    await expect(nav.locator('[aria-current]')).toHaveCount(0);
+    await expect(page.locator('header.app-header').getByRole('link', { name: 'Book a room' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+for (const width of [768, 1440]) {
+  test(`AC-PTBN-06 header links stay in the header at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#/rooms');
+    const header = page.locator('header.app-header');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const hb = (await header.boundingBox())!;
+    for (const name of ['Rooms', 'Schedule', 'My bookings']) {
+      const link = nav.getByRole('link', { name });
+      await expect(link).toBeVisible();
+      await expect(link.locator('svg')).toBeHidden();
+      const b = (await link.boundingBox())!;
+      expect(b.y + b.height).toBeLessThanOrEqual(hb.y + hb.height);
+    }
+    await expect(header.getByRole('link', { name: 'Book a room' })).toHaveText('Book a room');
+  });
+}
+
 test('AC-NWTSH-04 root redirects to rooms', async ({ page }) => {
   for (const url of ['/', '/#/', '/#', '/#/nowhere']) {
     await page.goto(url);

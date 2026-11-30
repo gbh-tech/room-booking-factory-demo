@@ -1,7 +1,10 @@
-const NAV: { path: string; label: string }[] = [
-  { path: '/rooms', label: 'Rooms' },
-  { path: '/schedule', label: 'Schedule' },
-  { path: '/my-bookings', label: 'My bookings' },
+const svg = (body: string) =>
+  `<svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+const NAV: { path: string; label: string; icon?: string }[] = [
+  { path: '/rooms', label: 'Rooms', icon: svg('<rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M9 21v-6h6v6"></path>') },
+  { path: '/schedule', label: 'Schedule', icon: svg('<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>') },
+  { path: '/my-bookings', label: 'My bookings', icon: svg('<path d="M6 3h12v18l-6-4-6 4z"></path>') },
 ];
 
 export function renderLayout(root: HTMLElement): void {
@@ -12,10 +15,10 @@ export function renderLayout(root: HTMLElement): void {
         <span>Rooms</span>
       </div>
       <nav class="main-nav" aria-label="Main">
-        ${NAV.map((n) => `<a class="nav-link" href="#${n.path}" data-path="${n.path}">${n.label}</a>`).join('')}
+        ${NAV.map((n) => `<a class="nav-link" href="#${n.path}" data-path="${n.path}">${n.icon ?? ''}<span class="nav-label">${n.label}</span></a>`).join('')}
       </nav>
       <a class="btn btn-primary" href="#/book" data-path="/book">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>Book a room</a>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>Book<span class="book-rest"> a room</span></a>
     </header>
     <main id="page" class="page"></main>`;
 }

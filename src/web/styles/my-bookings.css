@@ -220,3 +220,8 @@
     gap: var(--space-4);
   }
 }
+
+.mb-banner-slot:empty,
+.mb-alert:empty {
+  display: none;
+}
