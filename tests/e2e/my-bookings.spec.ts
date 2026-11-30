@@ -108,13 +108,15 @@ test('AC-STBCB-04 unknown booked id shows no banner', async ({ page }) => {
 test('AC-CAUB-01 keep booking leaves the list unchanged', async ({ page }) => {
   await page.goto('/#/my-bookings');
   await page.getByRole('button', { name: PHONE }).click();
+  // Count after the list has loaded: a parallel book.spec booking may add rows, so compare against this baseline.
+  const before = await page.locator('.mb-row').count();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Phone screen');
   await expect(dialog.getByRole('heading', { name: 'Cancel this booking?' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Keep booking' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.mb-row')).toHaveCount(6);
-  await expect(page.getByText('6 upcoming')).toBeVisible();
+  await expect(page.locator('.mb-row')).toHaveCount(before);
+  await expect(page.getByText(`${before} upcoming`)).toBeVisible();
 });
 
 test('AC-CAUB-02 cancel removes the row and the count drops', async ({ page }) => {
