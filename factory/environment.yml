@@ -1,7 +1,7 @@
 version: 1
 notes: "Node 24 + npm app (Express/node:sqlite API, Vite frontend). Tests: Vitest in tests/unit and tests/api; Playwright e2e in tests/e2e (npm run test:e2e)."
 preview:
-  url: http://127.0.0.1:5173
+  url: http://127.0.0.1:4700
   ready_path: /api/health
   ready_timeout: 120
 ui:
