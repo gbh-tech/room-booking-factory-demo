@@ -189,8 +189,9 @@ export async function render(container: HTMLElement, params: URLSearchParams): P
     const start = input('start_time').value;
     const end = input('end_time').value;
     const room = currentRoom();
+    if (!panelBookings) return; // panel reloading: keep the shown conflict until it settles
     const found =
-      room && panelBookings && start && end && start < end
+      room && start && end && start < end
         ? findConflict(panelBookings, { start_time: start, end_time: end })
         : null;
     if (!found || !room) {
