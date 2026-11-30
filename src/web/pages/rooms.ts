@@ -1,7 +1,10 @@
 import type { RoomStatus } from '../../shared/room-status.ts';
-import { apiGet, getServerNow } from '../api.ts';
+import { apiGet, getBookings, getServerNow } from '../api.ts';
+import { toDateString, toTimeString } from '../schedule-time.ts';
+import type { BookingView } from '../../shared/types.ts';
 import '../styles/rooms.css';
 import { filterRooms, nextLabel, statusLabel } from './rooms-filter.ts';
+import { stripLabel, stripNow, stripSegment } from './rooms-strip.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -14,7 +17,33 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function roomCard(r: RoomStatus): HTMLElement {
+function dayStrip(bookings: BookingView[], nowTime: string): HTMLElement {
+  const strip = el('div', 'room-strip');
+  strip.setAttribute('role', 'img');
+  strip.setAttribute('aria-label', stripLabel(bookings));
+  const scale = el('div', 'room-strip-scale');
+  scale.setAttribute('aria-hidden', 'true');
+  for (const t of ['Today', '8:00', '13:00', '18:00']) scale.append(el('span', undefined, t));
+  const bar = el('div', 'room-strip-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  for (const b of bookings) {
+    const { left, width } = stripSegment(b.start_time, b.end_time);
+    const seg = el('span', `room-strip-seg${b.mine ? ' is-mine' : ''}`);
+    seg.style.left = `${left}%`;
+    seg.style.width = `${width}%`;
+    bar.append(seg);
+  }
+  const marker = stripNow(nowTime);
+  if (marker !== null) {
+    const m = el('span', 'room-strip-now');
+    m.style.left = `${marker}%`;
+    bar.append(m);
+  }
+  strip.append(scale, bar);
+  return strip;
+}
+
+function roomCard(r: RoomStatus, bookings: BookingView[] | null, nowTime: string): HTMLElement {
   const card = el('article', 'card room-card');
   const head = el('div', 'room-head');
   const title = el('div');
@@ -30,7 +59,9 @@ function roomCard(r: RoomStatus): HTMLElement {
   book.setAttribute('aria-label', `Book ${r.name}`);
   foot.append(el('span', 'room-next', nextLabel(r)), book);
 
-  card.append(head, tags, foot);
+  card.append(head, tags);
+  if (bookings) card.append(dayStrip(bookings, nowTime));
+  card.append(foot);
   return card;
 }
 
@@ -47,6 +78,14 @@ export async function render(container: HTMLElement, _params: URLSearchParams): 
     container.append(err);
     return;
   }
+
+  let dayBookings: BookingView[] | null = null;
+  try {
+    dayBookings = await getBookings(toDateString(now));
+  } catch {
+    dayBookings = null;
+  }
+  const nowTime = toTimeString(now);
 
   const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   const freeCount = rooms.filter((r) => r.free).length;
@@ -106,7 +145,7 @@ export async function render(container: HTMLElement, _params: URLSearchParams): 
       return;
     }
     const grid = el('div', 'rooms-grid');
-    grid.append(...shown.map(roomCard));
+    grid.append(...shown.map((r) => roomCard(r, dayBookings && dayBookings.filter((b) => b.room_id === r.id), nowTime)));
     results.replaceChildren(grid);
   };
 

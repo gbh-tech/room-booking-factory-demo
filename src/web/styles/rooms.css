@@ -66,7 +66,7 @@
 
 .rooms-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
@@ -93,6 +93,7 @@
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
+  white-space: nowrap;
 }
 
 .status-pill {
@@ -159,10 +160,68 @@
   padding: var(--space-6);
 }
 
-@media (max-width: 639px) {
-  .rooms-filters,
-  .rooms-filters .field {
+.room-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.room-strip-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-strip-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  overflow: hidden;
+}
+
+.room-strip-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-warning-text);
+  opacity: 0.55;
+}
+
+.room-strip-seg.is-mine {
+  background: var(--color-primary);
+  opacity: 0.85;
+}
+
+.room-strip-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-danger);
+}
+
+@media (max-width: 1199px) {
+  .rooms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .rooms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rooms-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     width: 100%;
+  }
+
+  .rooms-filters .field:first-child {
+    grid-column: 1 / -1;
   }
 
   .rooms-filters .field input,

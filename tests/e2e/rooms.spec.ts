@@ -107,3 +107,116 @@ test.describe('Rooms load failure', () => {
     await expect(page.locator('.room-card')).toHaveCount(0);
   });
 });
+
+test.describe('Rooms strip and grid', () => {
+  const card = (page: import('@playwright/test').Page, name: string) =>
+    page.locator('.room-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
+  const open = async (page: import('@playwright/test').Page, width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#/rooms');
+    await expect(page.locator('.room-card')).toHaveCount(6);
+  };
+
+  test('AC-RDS-01 each card shows a Today strip with its bookings', async ({ page }) => {
+    await open(page, 1440);
+    await expect(page.locator('.room-strip')).toHaveCount(6);
+    await expect(card(page, 'Atlas').locator('.room-strip-scale span')).toHaveText(['Today', '8:00', '13:00', '18:00']);
+    await expect(card(page, 'Atlas').locator('.room-strip-seg')).toHaveCount(3);
+    await expect(card(page, 'Lighthouse').locator('.room-strip-seg')).toHaveCount(3);
+    await expect(card(page, 'Orchard').locator('.room-strip-seg')).toHaveCount(0);
+  });
+
+  test('AC-RDS-02 my bookings use the primary colour', async ({ page }) => {
+    await open(page, 1440);
+    await expect(card(page, 'Atlas').locator('.room-strip-seg.is-mine')).toHaveCount(1);
+    await expect(card(page, 'Atlas').locator('.room-strip-seg.is-mine')).toHaveCSS('left', /.+/);
+    const left = await card(page, 'Atlas').locator('.room-strip-seg.is-mine').evaluate((e) => (e as HTMLElement).style.left);
+    expect(left).toBe('20%');
+  });
+
+  test('AC-RDS-03 now marker at 10:40', async ({ page }) => {
+    await open(page, 1440);
+    const left = await card(page, 'Atlas').locator('.room-strip-now').evaluate((e) => parseFloat((e as HTMLElement).style.left));
+    expect(left).toBeCloseTo(26.7, 1);
+  });
+
+  test('AC-RDS-04 Atlas strip label', async ({ page }) => {
+    await open(page, 1440);
+    await expect(card(page, 'Atlas').locator('.room-strip')).toHaveAttribute('aria-label', 'Today: Busy 09:00–09:30, 10:00–12:30');
+  });
+
+  test('AC-RDS-05 Orchard is free all day', async ({ page }) => {
+    await open(page, 1440);
+    await expect(card(page, 'Orchard').locator('.room-strip')).toHaveAttribute('aria-label', 'Today: Free all day');
+  });
+
+  test('AC-RDS-06 cards render without strips when bookings fail', async ({ page }) => {
+    await page.route('**/api/bookings*', (route) => route.fulfill({ status: 500, body: '{}' }));
+    await open(page, 1440);
+    await expect(page.locator('.room-strip')).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(card(page, 'Atlas').locator('.status-pill')).toHaveText('Busy until 12:30');
+  });
+
+  test('AC-RDS-08 Lighthouse strip label', async ({ page }) => {
+    await open(page, 1440);
+    await expect(card(page, 'Lighthouse').locator('.room-strip')).toHaveAttribute('aria-label', 'Today: Busy 08:00–13:00, 15:00–17:00');
+  });
+
+  const columns = (page: import('@playwright/test').Page) =>
+    page.locator('.rooms-grid').evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+  const noSideways = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+  test('AC-RGL-01 three columns at 1440', async ({ page }) => {
+    await open(page, 1440);
+    expect(await columns(page)).toBe(3);
+    const tops = await page.locator('.room-card').evaluateAll((c) => c.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(2);
+  });
+
+  test('AC-RGL-02 two columns at 1024', async ({ page }) => {
+    await open(page, 1024);
+    expect(await columns(page)).toBe(2);
+  });
+
+  test('AC-RGL-03 one column at 390 and no sideways scroll', async ({ page }) => {
+    for (const w of [1440, 1024, 390]) {
+      await open(page, w);
+      expect(await noSideways(page)).toBe(true);
+    }
+    expect(await columns(page)).toBe(1);
+  });
+
+  test('AC-RGL-04 floor line is one line high', async ({ page }) => {
+    for (const w of [1440, 390]) {
+      await open(page, w);
+      const heights = await page.locator('.room-meta').evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.8),
+      );
+      expect(heights.every(Boolean)).toBe(true);
+    }
+  });
+
+  test('AC-RGL-05 phone cards keep tags and Book', async ({ page }) => {
+    await open(page, 390);
+    await expect(page.locator('.room-tags')).toHaveCount(6);
+    await expect(page.locator('.room-tags').first()).toBeVisible();
+    await expect(page.locator('.room-book')).toHaveCount(6);
+    await expect(page.locator('.room-book').first()).toBeVisible();
+  });
+
+  test('AC-RGL-06 phone filters layout', async ({ page }) => {
+    await open(page, 390);
+    const box = (l: string) => page.locator(l).first().boundingBox();
+    const f = await page.locator('.rooms-filters').boundingBox();
+    const s = await page.getByLabel('Search').boundingBox();
+    const c = await page.getByLabel('Capacity').boundingBox();
+    const k = await page.locator('.rooms-filters .check').boundingBox();
+    void box;
+    expect(Math.abs(s!.width - f!.width)).toBeLessThan(2);
+    expect(c!.y).toBeGreaterThan(s!.y + s!.height - 1);
+    expect(Math.abs(c!.y - k!.y)).toBeLessThan(40);
+    expect(k!.x).toBeGreaterThan(c!.x);
+  });
+});
