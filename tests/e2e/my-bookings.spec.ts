@@ -119,11 +119,14 @@ test('AC-CAUB-01 keep booking leaves the list unchanged', async ({ page }) => {
 
 test('AC-CAUB-02 cancel removes the row and the count drops', async ({ page }) => {
   await page.goto('/#/my-bookings');
+  // A parallel book.spec may add a booking after beforeEach ran, so count relative to the loaded list.
+  await expect(page.getByRole('button', { name: PHONE })).toBeVisible();
+  const before = await page.locator('.mb-row').count();
   await page.getByRole('button', { name: PHONE }).click();
   await page.getByRole('button', { name: 'Yes, cancel' }).click();
   await expect(page.getByRole('button', { name: PHONE })).toHaveCount(0);
-  await expect(page.locator('.mb-row')).toHaveCount(5);
-  await expect(page.getByText('5 upcoming')).toBeVisible();
+  await expect(page.locator('.mb-row')).toHaveCount(before - 1);
+  await expect(page.getByText(`${before - 1} upcoming`)).toBeVisible();
 });
 
 // AC-MBS-03
