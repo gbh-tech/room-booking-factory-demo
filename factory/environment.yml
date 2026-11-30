@@ -6,7 +6,7 @@ preview:
   ready_timeout: 120
 ui:
   paths:
-    - src/web
+    - "src/web/**"
 evidence:
   widths: [1440, 390]
   themes: [light]
