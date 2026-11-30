@@ -69,6 +69,19 @@ test.describe('390px layout', () => {
   });
 });
 
+for (const width of [1440, 390]) {
+  test(`AC-MBS-01 first booking sits at most 24px below the tabs at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#/my-bookings');
+    const first = page.locator('.mb-list > li').first();
+    await expect(first).toBeVisible();
+    const tabs = (await page.locator('.mb-tabs').boundingBox())!;
+    const item = (await first.boundingBox())!;
+    expect(Math.round(item.y - (tabs.y + tabs.height))).toBeLessThanOrEqual(24);
+  });
+}
+
+// AC-MBS-02
 test('AC-STBCB-01 banner appears with ?booked=', async ({ page, request }) => {
   const upcoming = await (await request.get('/api/me/bookings?scope=upcoming')).json();
   const id = upcoming[0].id;
@@ -113,6 +126,7 @@ test('AC-CAUB-02 cancel removes the row and the count drops', async ({ page }) =
   await expect(page.getByText('5 upcoming')).toBeVisible();
 });
 
+// AC-MBS-03
 test('AC-CAUB-08 failed cancel shows an error and reloads', async ({ page }) => {
   await page.route('**/api/bookings/*', (route) =>
     route.request().method() === 'DELETE'
