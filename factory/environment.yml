@@ -9,4 +9,4 @@ ui:
     - "src/web/**"
 evidence:
   widths: [1440, 390]
-  themes: [light]
+  themes: [light, dark]
