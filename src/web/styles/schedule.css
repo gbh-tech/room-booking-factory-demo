@@ -180,3 +180,32 @@
   border-radius: 0;
   background: var(--color-danger);
 }
+
+@media (max-width: 767px) {
+  .schedule-head-room,
+  .schedule-room {
+    width: 112px;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--color-surface);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .schedule-room-name {
+    overflow-wrap: anywhere;
+  }
+
+  .schedule-grid {
+    min-width: 892px;
+  }
+
+  .schedule-nav {
+    flex-wrap: nowrap;
+  }
+
+  .schedule-date {
+    white-space: nowrap;
+  }
+}
