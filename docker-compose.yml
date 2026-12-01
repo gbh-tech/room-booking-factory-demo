@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      APP_NOW: "${APP_NOW:-}"
+    volumes:
+      - "room-data:/app/data"
+
+volumes:
+  room-data: {}
