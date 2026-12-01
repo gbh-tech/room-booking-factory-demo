@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   --color-bg: #f7f7f8;
   --color-surface: #ffffff;
   --color-text: #18181b;
@@ -54,4 +55,32 @@
   --font-heading: 'Space Grotesk';
   --font-family-body: var(--font-body), system-ui, sans-serif;
   --font-family-heading: var(--font-heading), var(--font-body), system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f0f11;
+    --color-surface: #18181b;
+    --color-text: #f4f4f5;
+    --color-text-secondary: #d4d4d8;
+    --color-text-muted: #a1a1aa;
+    --color-border: #27272a;
+    --color-border-strong: #3f3f46;
+    --color-subtle: #1f1f23;
+    --color-primary: #60a5fa;
+    --color-primary-strong: #93c5fd;
+    --color-primary-soft: #172554;
+    --color-primary-tint: #1e3a8a;
+    --color-primary-border: #3b82f6;
+    --color-primary-ring: #1e40af;
+    --color-on-primary: #0b1220;
+    --color-danger: #f87171;
+    --color-danger-strong: #fca5a5;
+    --color-danger-soft: #2a1215;
+    --color-danger-border: #7f1d1d;
+    --color-success-soft: #052e1f;
+    --color-success-text: #6ee7b7;
+    --color-warning-soft: #2b1d05;
+    --color-warning-text: #fcd34d;
+  }
 }
