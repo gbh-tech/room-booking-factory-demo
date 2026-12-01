@@ -12,6 +12,28 @@ npm ci
 npm run seed
 ```
 
+## Run with Docker
+
+Without installing Node:
+
+```sh
+docker compose up --build
+```
+
+Then open http://localhost:3001. The first start seeds the demo data; it is kept in the `room-data` volume across restarts.
+
+For a fixed clock, set `APP_NOW`. The demo dates follow it only on a fresh volume:
+
+```sh
+APP_NOW=2026-12-01T10:40 docker compose up
+```
+
+To wipe the data so the next start reseeds:
+
+```sh
+docker compose down -v
+```
+
 ## Scripts
 
 - `npm run dev` – API (`tsx watch`, port 3001) and Vite dev server together; Vite proxies `/api` to the API.
