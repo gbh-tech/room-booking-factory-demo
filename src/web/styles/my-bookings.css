@@ -207,13 +207,24 @@
   color: var(--color-on-primary);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .mb-tabs {
     flex: 1 1 100%;
   }
 
   .mb-tab {
     flex: 1;
+    min-height: var(--control-height);
+  }
+
+  .mb-cancel {
+    flex: 1 1 100%;
+  }
+
+  .mb-empty a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
   }
 
   .mb-row {
