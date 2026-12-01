@@ -10,5 +10,5 @@ RUN npm run build
 
 EXPOSE 3001
 
-# Seed only when the database is missing; stop if seeding fails.
-CMD ["sh", "-c", "if [ ! -f data/rooms.db ]; then npm run seed || exit 1; fi; exec npm start"]
+# Seed only when the database is missing; if seeding fails, remove the half-created file and stop.
+CMD ["sh", "-c", "if [ ! -f data/rooms.db ]; then npm run seed || { rm -f data/rooms.db; exit 1; }; fi; exec npm start"]

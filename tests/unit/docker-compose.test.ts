@@ -21,7 +21,7 @@ describe('Docker Compose setup', () => {
   it('AC-RTALWDC-02 container seeds demo data only when the database is missing', () => {
     const cmd = read('Dockerfile').split('\n').find((l) => l.startsWith('CMD')) ?? '';
     expect(cmd).toContain('[ ! -f data/rooms.db ]');
-    expect(cmd).toContain('npm run seed || exit 1');
+    expect(cmd).toContain('npm run seed || { rm -f data/rooms.db; exit 1; }');
     expect(cmd).toContain('exec npm start');
   });
 
