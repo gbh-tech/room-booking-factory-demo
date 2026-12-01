@@ -9,4 +9,17 @@ describe('README', () => {
       expect(readme).toContain(term);
     }
   });
+
+  it('AC-DIIR-01: README documents running with Docker Compose', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    for (const term of ['docker compose up', 'http://localhost:3001']) {
+      expect(readme).toContain(term);
+    }
+  });
+
+  it('AC-DIIR-02: README Docker section shows docker compose down -v as the reset command', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    const section = readme.slice(readme.indexOf('## Run with Docker'), readme.indexOf('## Scripts'));
+    expect(section).toContain('docker compose down -v');
+  });
 });
