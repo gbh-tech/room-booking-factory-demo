@@ -21,6 +21,18 @@ npm run seed
 - `npm run test:e2e` – Playwright end-to-end tests in Chromium (seeds `data/e2e.db`, builds and starts the app).
 - `npm run seed` – replace all rooms and bookings with the demo data.
 
+## Run with Docker
+
+```sh
+docker compose up --build
+```
+
+Then open http://localhost:3001. The first start seeds the demo data; bookings persist in the `room-data` volume across restarts.
+
+Reset the data with `docker compose down -v`.
+
+To pin the demo clock, set `APP_NOW` in your shell: `APP_NOW=2026-12-01T10:40 docker compose up`. It only affects the seed on a fresh volume, so changing it needs `docker compose down -v` first.
+
 ## Configuration
 
 - `APP_NOW` – fixes the current time for the seed and `/api/health`. Format: local ISO date-time, for example
