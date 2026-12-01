@@ -4,6 +4,8 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Specs share one seeded e2e db (book.spec adds bookings that my-bookings.spec counts), so run them in order.
+  workers: 1,
   use: { baseURL: `http://127.0.0.1:${PORT}`, browserName: 'chromium' },
   webServer: {
     command: 'npm run seed && npm run build && npm run start',
