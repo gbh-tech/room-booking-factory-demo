@@ -220,3 +220,14 @@
     gap: var(--space-4);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .mb-tabs {
+    background: var(--color-subtle);
+  }
+
+  .mb-tab[aria-selected='true'] {
+    background: var(--color-border-strong);
+    color: var(--color-text);
+  }
+}
