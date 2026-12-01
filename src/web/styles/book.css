@@ -222,3 +222,11 @@
     padding: var(--space-4);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .form-actions .btn-primary:disabled {
+    border-color: var(--color-subtle);
+    background: var(--color-subtle);
+    color: var(--color-text-muted);
+  }
+}
