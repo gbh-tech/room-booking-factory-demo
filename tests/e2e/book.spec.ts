@@ -101,6 +101,7 @@ test.describe('width 1440', () => {
     await page.goto('/#/book?room=5&date=2026-12-09&start=16:00');
     await page.getByLabel('Meeting title').fill('Second in line');
     await expect(page.getByRole('alert')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
     const res = await request.post('/api/bookings', {
       data: {
         room_id: 5, title: 'Taken first', date: '2026-12-09', start_time: '16:00', end_time: '17:00', attendees: 2,
