@@ -296,10 +296,26 @@ test.describe('my bookings on a phone', () => {
 
   test('AC-RMBOAP-06 tabs keep natural width at 768', async ({ page }) => {
     await ready(page, TABLET);
-    const a = (await page.locator('.mb-tab').nth(0).boundingBox())!;
-    const row = (await page.locator('.mb-tabs').boundingBox())!;
-    expect(a.width).toBeGreaterThan(0);
-    expect(row.width).toBeLessThan(300);
+    // Natural width: each tab is its text plus side padding, and the row is the tabs plus gaps and padding.
+    const m = await page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>('.mb-tabs')!;
+      const rs = getComputedStyle(row);
+      const tabs = [...row.querySelectorAll<HTMLElement>('.mb-tab')].map((t) => {
+        const s = getComputedStyle(t);
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        return { width: t.getBoundingClientRect().width, text: range.getBoundingClientRect().width, pad: parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) };
+      });
+      return {
+        row: row.getBoundingClientRect().width,
+        rowPad: parseFloat(rs.paddingLeft) + parseFloat(rs.paddingRight),
+        gap: parseFloat(rs.columnGap) || 0,
+        tabs,
+      };
+    });
+    for (const t of m.tabs) expect(Math.abs(t.width - (t.text + t.pad))).toBeLessThanOrEqual(1);
+    const sum = m.tabs.reduce((n, t) => n + t.width, 0) + m.gap * (m.tabs.length - 1) + m.rowPad;
+    expect(Math.abs(m.row - sum)).toBeLessThanOrEqual(1);
   });
 
   test('AC-RMBOAP-07 my bookings text sizes on a phone', async ({ page }) => {
