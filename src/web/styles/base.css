@@ -28,9 +28,10 @@ h3 {
   gap: var(--space-6);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .page {
     padding: var(--space-4);
+    padding-bottom: 80px; /* keeps the last item clear of the phone tab bar */
   }
 }
 
