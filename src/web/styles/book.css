@@ -209,9 +209,28 @@
   color: var(--color-text-muted);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .book-form {
     padding: var(--space-4);
+  }
+
+  .book-form input.narrow {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
   }
 
   .book-grid {
