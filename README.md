@@ -12,6 +12,18 @@ npm ci
 npm run seed
 ```
 
+## Run with Docker
+
+```sh
+docker compose up --build
+```
+
+Then open http://localhost:3001. The first start seeds the demo data into the `room-data` volume; bookings survive restarts.
+Reset the data with `docker compose down -v`.
+
+To fix the demo clock, run `APP_NOW=2026-12-01T10:40 docker compose up`. The seeded dates follow APP_NOW only on a fresh
+volume; when APP_NOW is unset the real clock is used.
+
 ## Scripts
 
 - `npm run dev` – API (`tsx watch`, port 3001) and Vite dev server together; Vite proxies `/api` to the API.
