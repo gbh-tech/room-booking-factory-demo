@@ -4,6 +4,8 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // One shared e2e db: my-bookings deletes user-1 bookings that book specs create, so specs must not overlap.
+  workers: 1,
   use: { baseURL: `http://127.0.0.1:${PORT}`, browserName: 'chromium' },
   webServer: {
     command: 'npm run seed && npm run build && npm run start',
