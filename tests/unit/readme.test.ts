@@ -9,4 +9,10 @@ describe('README', () => {
       expect(readme).toContain(term);
     }
   });
+
+  it('AC-RTAWDC-05: README documents docker compose up', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    expect(readme).toContain('docker compose up');
+    expect(readme).toContain('http://localhost:3001');
+  });
 });

@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DB_PATH: /app/data/rooms.db
+      APP_NOW: ${APP_NOW:-}
+    volumes:
+      - room-booking-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  room-booking-data:
