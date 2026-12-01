@@ -209,7 +209,7 @@
   color: var(--color-text-muted);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .book-form {
     padding: var(--space-4);
   }
@@ -220,5 +220,20 @@
 
   .room-panel {
     padding: var(--space-4);
+  }
+
+  .book-form input.narrow {
+    width: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
   }
 }

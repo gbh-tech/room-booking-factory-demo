@@ -207,7 +207,7 @@
   color: var(--color-on-primary);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .mb-tabs {
     flex: 1 1 100%;
   }
@@ -218,5 +218,23 @@
 
   .mb-row {
     gap: var(--space-4);
+  }
+
+  .mb-tab {
+    min-height: var(--control-height);
+  }
+
+  .mb-cancel {
+    flex: 1 1 100%;
+  }
+
+  .mb-info {
+    flex: 1 1 0;
+  }
+
+  .mb-empty a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
   }
 }
