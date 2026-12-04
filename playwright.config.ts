@@ -4,6 +4,8 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // my-bookings.spec deletes every user-1 booking after the seed range, which would race book.spec's own bookings.
+  workers: 1,
   use: { baseURL: `http://127.0.0.1:${PORT}`, browserName: 'chromium' },
   webServer: {
     command: 'npm run seed && npm run build && npm run start',
