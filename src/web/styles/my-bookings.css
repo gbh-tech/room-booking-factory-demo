@@ -220,3 +220,21 @@
     gap: var(--space-4);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mb-tabs {
+    background: var(--color-subtle);
+  }
+
+  :root:not([data-theme='light']) .mb-tab[aria-selected='true'] {
+    background: var(--color-border-strong);
+  }
+}
+
+:root[data-theme='dark'] .mb-tabs {
+  background: var(--color-subtle);
+}
+
+:root[data-theme='dark'] .mb-tab[aria-selected='true'] {
+  background: var(--color-border-strong);
+}
