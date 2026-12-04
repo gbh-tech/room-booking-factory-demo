@@ -4,8 +4,7 @@ test.describe.configure({ mode: 'serial' });
 
 // Other specs (book.spec.ts) add user-1 bookings after the seed range (2026-12-01..04) to the shared e2e db;
 // remove them so this spec sees exactly the seed.
-// book.spec.ts runs in a parallel worker, so repeat the cleanup before every test.
-test.beforeEach(async ({ playwright, baseURL }) => {
+test.beforeAll(async ({ playwright, baseURL }) => {
   const api = await playwright.request.newContext({ baseURL });
   const res = await api.get('/api/me/bookings?scope=upcoming');
   const list = (await res.json()) as { id: number; date: string }[];
