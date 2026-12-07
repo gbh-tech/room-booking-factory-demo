@@ -80,4 +80,19 @@ test.describe('dark header', () => {
       expect(loaded).toBeTruthy();
     });
   });
+
+  test.describe('saved dark via toggle', () => {
+    test.use({ colorScheme: 'light' });
+    test('AC-STGLITH-04 logo is shown after choosing dark with the header toggle and reloading', async ({ page }) => {
+      await page.goto('/#/rooms');
+      await page.locator('.theme-toggle').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(logo(page)).toBeVisible();
+      const href = await logo(page).locator('image').getAttribute('href');
+      const status = await page.evaluate(async (url) => (await fetch(url!)).status, href);
+      expect(status).toBe(200);
+    });
+  });
 });
