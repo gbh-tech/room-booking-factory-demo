@@ -1,3 +1,4 @@
+import logoUrl from './assets/gbh-logo.png';
 import { currentTheme, toggleTheme, type Theme } from './theme.ts';
 
 const NAV: { path: string; label: string }[] = [
@@ -10,7 +11,7 @@ export function renderLayout(root: HTMLElement): void {
   root.innerHTML = `
     <header class="app-header">
       <div class="brand">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect class="brand-mark" x="2" y="2" width="24" height="24" rx="7"></rect><path class="brand-glyph" d="M9 19V9h10v10M14 9v10" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>
+        <svg class="brand-logo" role="img" aria-label="GBH" viewBox="385 230 1225 835" height="32" width="47"><image href="${logoUrl}" width="1920" height="1200"></image></svg>
         <span>Rooms</span>
       </div>
       <nav class="main-nav" aria-label="Main">

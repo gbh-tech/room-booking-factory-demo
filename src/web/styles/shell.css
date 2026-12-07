@@ -17,12 +17,9 @@
   font-size: var(--font-size-xl);
 }
 
-.brand-mark {
-  fill: var(--color-primary);
-}
-
-.brand-glyph {
-  stroke: var(--color-on-primary);
+.brand-logo {
+  display: block;
+  flex: none;
 }
 
 .main-nav {
