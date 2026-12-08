@@ -19,7 +19,11 @@ function roomCard(r: RoomStatus): HTMLElement {
   const head = el('div', 'room-head');
   const title = el('div');
   title.append(el('h2', undefined, r.name), el('p', 'room-meta', `Floor ${r.floor} · ${r.capacity} people`));
-  head.append(title, el('span', `status-pill ${r.free ? 'is-free' : 'is-busy'}`, statusLabel(r)));
+  const pill = el('span', `status-pill ${r.free ? 'is-free' : 'is-busy'}`);
+  const dot = el('span', 'status-dot');
+  dot.setAttribute('aria-hidden', 'true');
+  pill.append(dot, statusLabel(r));
+  head.append(title, pill);
 
   const tags = el('ul', 'room-tags');
   for (const e of r.equipment) tags.append(el('li', undefined, e));

@@ -96,6 +96,9 @@
 }
 
 .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-1) 10px;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
@@ -111,6 +114,21 @@
 .status-pill.is-busy {
   background: var(--color-warning-soft);
   color: var(--color-warning-text);
+}
+
+.status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-pill.is-free .status-dot {
+  background: var(--color-success-text);
+}
+
+.status-pill.is-busy .status-dot {
+  background: var(--color-danger);
 }
 
 .room-tags {
