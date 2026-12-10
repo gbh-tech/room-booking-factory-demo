@@ -10,6 +10,7 @@ import {
   toDateString,
   toTimeString,
 } from '../schedule-time.ts';
+import { blockLabel, detailRows } from './schedule-details.ts';
 import type { BookingView, Room } from '../../shared/types.ts';
 import '../styles/schedule.css';
 
@@ -79,15 +80,59 @@ function toolbar(date: string, today: string | null): HTMLElement {
   return bar;
 }
 
-function block(b: BookingView): HTMLElement {
+type OpenDetails = (b: BookingView, opener: HTMLElement) => void;
+
+function block(b: BookingView, openDetails: OpenDetails): HTMLElement {
   const { left, width } = blockPosition(b.start_time, b.end_time);
   const node = el('div', b.mine ? 'schedule-block schedule-block-mine' : 'schedule-block');
   node.style.left = `calc(${left}% + 2px)`;
   node.style.width = `calc(${width}% - 4px)`;
   const range = `${formatClock(b.start_time)}–${formatClock(b.end_time)}`;
-  node.title = `${b.title}, ${range}`;
+  node.title = blockLabel(b);
+  node.setAttribute('role', 'button');
+  node.tabIndex = 0;
+  node.setAttribute('aria-haspopup', 'dialog');
+  node.setAttribute('aria-label', blockLabel(b));
+  node.addEventListener('click', () => openDetails(b, node));
+  node.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    openDetails(b, node);
+  });
   node.append(el('span', 'schedule-block-title', b.title), el('span', 'schedule-block-range', range));
   return node;
+}
+
+function detailsDialog(): { dialog: HTMLDialogElement; open: OpenDetails } {
+  const dialog = el('dialog', 'schedule-dialog');
+  dialog.setAttribute('aria-labelledby', 'schedule-dialog-title');
+  const title = el('h2');
+  title.id = 'schedule-dialog-title';
+  const tag = el('span', 'schedule-dialog-tag', 'Your booking');
+  const list = el('dl', 'schedule-dialog-details');
+  const footer = el('div', 'schedule-dialog-footer');
+  const close = el('button', 'btn btn-secondary', 'Close');
+  close.type = 'button';
+  close.addEventListener('click', () => dialog.close());
+  footer.append(close);
+  dialog.append(title, tag, list, footer);
+
+  let opener: HTMLElement | null = null;
+  dialog.addEventListener('close', () => {
+    if (opener?.isConnected) opener.focus();
+  });
+
+  const open: OpenDetails = (b, node) => {
+    title.textContent = b.title;
+    tag.hidden = !b.mine;
+    list.replaceChildren();
+    for (const row of detailRows(b)) {
+      list.append(el('dt', undefined, row.label), el('dd', undefined, row.value));
+    }
+    opener = node;
+    dialog.showModal();
+  };
+  return { dialog, open };
 }
 
 function grid(
@@ -95,6 +140,7 @@ function grid(
   bookings: BookingView[],
   date: string,
   nowPct: number | null,
+  openDetails: OpenDetails,
 ): HTMLElement {
   const box = el('div', 'schedule-box');
   const g = el('div', 'schedule-grid');
@@ -114,7 +160,7 @@ function grid(
       el('div', 'schedule-room-capacity', `${room.capacity} people`),
     );
     const track = el('div', 'schedule-track');
-    for (const b of bookings) if (b.room_id === room.id) track.append(block(b));
+    for (const b of bookings) if (b.room_id === room.id) track.append(block(b, openDetails));
     if (nowPct !== null) {
       const now = el('div', 'schedule-now');
       now.setAttribute('aria-hidden', 'true');
@@ -146,6 +192,7 @@ function legend(nowLabel: string | null): HTMLElement {
   wrap.append(item('schedule-swatch', 'Booked'), item('schedule-swatch schedule-swatch-mine', 'Your booking'));
   if (nowLabel) wrap.append(item('schedule-swatch-now', `Now, ${nowLabel}`));
   wrap.append(el('span', undefined, 'Click an empty slot to book it.'));
+  wrap.append(el('span', undefined, 'Click a booking to see its details.'));
   return wrap;
 }
 
@@ -182,7 +229,13 @@ export async function render(container: HTMLElement, params: URLSearchParams): P
   const timeNow = serverNow ? toTimeString(serverNow) : null;
   const pct = date === today && timeNow ? nowPercent(timeNow) : null;
   const legendNow = date === today && timeNow ? timeNow.replace(/^0/, '') : null;
-  container.replaceChildren(bar, grid(rooms, bookings, date, pct), legend(legendNow));
+  const details = detailsDialog();
+  container.replaceChildren(
+    bar,
+    grid(rooms, bookings, date, pct, details.open),
+    legend(legendNow),
+    details.dialog,
+  );
 }
 
 function errorMessage(): HTMLElement {
